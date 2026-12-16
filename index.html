@@ -49,6 +49,42 @@ body{position:relative;isolation:isolate;overflow-x:hidden}
 </main>
 <footer><div class="wrap foot"><span>© <span id="year"></span> Ilham Afandi</span><a href="https://github.com/ilhamafandi21" target="_blank" rel="noopener">GitHub ↗</a></div></footer>
 <script>
+(()=> {
+ const canvas=document.getElementById('starfield');
+ if(!canvas)return;
+ const ctx=canvas.getContext('2d',{alpha:true});
+ if(!ctx)return;
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let width=0,height=0,stars=[],raf=0,last=0;
+ const rand=(a,b)=>Math.random()*(b-a)+a;
+ function resize(){
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  width=window.innerWidth;height=window.innerHeight;
+  canvas.width=Math.floor(width*dpr);canvas.height=Math.floor(height*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const count=Math.min(150,Math.max(55,Math.floor(width*height/10500)));
+  stars=Array.from({length:count},()=>({x:rand(0,width),y:rand(0,height),r:rand(.35,1.45),a:rand(.18,.8),phase:rand(0,Math.PI*2),speed:rand(.35,1.2),blue:Math.random()>.55}));
+  draw(0);
+ }
+ function draw(time){
+  ctx.clearRect(0,0,width,height);
+  for(const s of stars){
+   const pulse=reduced?0:(Math.sin(time*.001*s.speed+s.phase)+1)*.18;
+   const alpha=Math.min(1,s.a+pulse);
+   ctx.beginPath();ctx.arc(s.x,s.y,s.r+(pulse*.45),0,Math.PI*2);
+   ctx.fillStyle=s.blue?'rgba(125,190,255,'+alpha+')':'rgba(220,242,255,'+alpha+')';
+   ctx.shadowBlur=s.r>1?9:4;ctx.shadowColor=s.blue?'#67baff':'#d8f4ff';ctx.fill();
+  }
+  ctx.shadowBlur=0;
+ }
+ function animate(time){if(time-last>32){draw(time);last=time}raf=requestAnimationFrame(animate)}
+ resize();
+ if(!reduced)raf=requestAnimationFrame(animate);
+ window.addEventListener('resize',resize,{passive:true});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf)}else if(!reduced){last=0;raf=requestAnimationFrame(animate)}});
+})();
+</script>
+<script>
 const copy={id:{navMiddle:"Profil",navBottom:"Portofolio",eyebrow:"PROFIL PRIBADI",role:"AI-Assisted Coder · Software & Systems Developer",intro:"Saya adalah coder yang berkolaborasi dengan AI untuk merancang, membangun, menguji, dan mengembangkan solusi digital. Seluruh proyek dalam portofolio ini saya kerjakan dengan bantuan AI, dengan fokus pada aplikasi, database, dan infrastruktur.",middleKicker:"TENTANG & PENGALAMAN",middleTitle:"Tentang Saya",aboutText:"Saya adalah seorang coder yang memanfaatkan AI sebagai partner kerja dalam proses pengembangan software. AI membantu saya mengeksplorasi ide, menyusun arsitektur, menulis dan meninjau kode, melakukan debugging, serta mempercepat iterasi. Saya tetap mengarahkan kebutuhan, mengambil keputusan teknis, memvalidasi hasil, dan memastikan solusi sesuai tujuan. Fokus saya meliputi aplikasi web, database Oracle dan PostgreSQL, Linux, Docker, serta otomasi monitoring.",exp1Type:"AI-ASSISTED CODING",exp1Title:"Web Application & SIASMK",exp1Text:"Mengembangkan sistem akademik berbasis web dengan AI sebagai partner untuk perancangan, implementasi, dan iterasi fitur.",exp2Type:"AI + DATABASE ENGINEERING",exp2Title:"Oracle Database Monitoring",exp2Text:"Mengembangkan query dan analisis monitoring Oracle dengan bantuan AI untuk eksplorasi, penulisan, dan troubleshooting SQL.",exp3Type:"AI + INFRASTRUCTURE",exp3Title:"Linux, Docker & Monitoring",exp3Text:"Membangun eksperimen Linux, Docker, networking, dan konsep monitoring dengan AI sebagai pendamping analisis dan coding.",bottomKicker:"KARYA PILIHAN",bottomTitle:"Portofolio",p1:"Sistem informasi dan manajemen akademik multi-tenant untuk SMK, dengan React, TypeScript, Laravel API, PostgreSQL, dan Docker. Dalam pengembangan.",p2:"Aplikasi inventaris berbasis Laravel dan PostgreSQL untuk stok, barang masuk/keluar, mutasi internal, serta laporan PDF dan Excel.",p3:"Proyek aplikasi puasa berbasis Flutter. Repository saat ini masih memiliki konflik pada README.",p4:"Repository proyek sekolah berbasis Laravel. Dokumentasi saat ini masih menggunakan README bawaan Laravel.",p5:"Proyek awal aplikasi Flutter; deskripsi dan fitur aplikasi belum dijelaskan pada README repository.",profileLink:"GitHub Profile ↗"},en:{navMiddle:"Profile",navBottom:"Portfolio",eyebrow:"PERSONAL PROFILE",role:"AI-Assisted Coder · Software & Systems Developer",intro:"I am a coder who collaborates with AI to design, build, test, and improve digital solutions. Every project in this portfolio is developed with AI assistance, with a focus on applications, databases, and infrastructure.",middleKicker:"ABOUT & EXPERIENCE",middleTitle:"About Me",aboutText:"I am a coder who uses AI as a development partner. AI helps me explore ideas, shape architecture, write and review code, debug issues, and accelerate iteration. I remain responsible for defining requirements, making technical decisions, validating results, and ensuring each solution meets its goals. My focus includes web applications, Oracle and PostgreSQL databases, Linux, Docker, and monitoring automation.",exp1Type:"AI-ASSISTED CODING",exp1Title:"Web Application & SIASMK",exp1Text:"Developing a web-based academic system with AI as a partner for planning, implementation, and feature iteration.",exp2Type:"AI + DATABASE ENGINEERING",exp2Title:"Oracle Database Monitoring",exp2Text:"Building Oracle monitoring queries and analysis with AI assistance for exploration, SQL authoring, and troubleshooting.",exp3Type:"AI + INFRASTRUCTURE",exp3Title:"Linux, Docker & Monitoring",exp3Text:"Exploring Linux, Docker, networking, and monitoring concepts with AI supporting analysis and coding.",bottomKicker:"SELECTED WORK",bottomTitle:"Portfolio",p1:"A multi-tenant school information and academic management system for vocational schools, built with React, TypeScript, Laravel API, PostgreSQL, and Docker. In development.",p2:"A Laravel and PostgreSQL office inventory app for stock, incoming/outgoing goods, internal transfers, and PDF/Excel reports.",p3:"A Flutter fasting-app project. The repository README currently contains a merge conflict.",p4:"A Laravel-based school project repository. Its documentation still uses the default Laravel README.",p5:"An initial Flutter application project; its features and purpose are not yet documented in the repository README.",profileLink:"GitHub Profile ↗"}};
 let lang=localStorage.getItem("portfolio-lang")||"id";function applyLang(){document.documentElement.lang=lang;document.querySelectorAll("[data-t]").forEach(el=>{const k=el.dataset.t;if(copy[lang][k])el.textContent=copy[lang][k]});document.getElementById("langBtn").textContent=lang==="id"?"EN ↗":"ID ↗"}document.getElementById("langBtn").addEventListener("click",()=>{lang=lang==="id"?"en":"id";localStorage.setItem("portfolio-lang",lang);applyLang()});document.getElementById("year").textContent=new Date().getFullYear();applyLang();
 </script>
