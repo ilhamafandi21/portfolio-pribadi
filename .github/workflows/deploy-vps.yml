@@ -46,4 +46,4 @@ jobs:
             --exclude='.git/' \
             --exclude='.github/' \
             -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -p $VPS_PORT" \
-            ./ "$VPS_USER@$VPS_HOST:/var/www/portfolio/"
+            ./ "$VPS_USER@$VPS_HOST:/var/www/portfolio-ilham/"
